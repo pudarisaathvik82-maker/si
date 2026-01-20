@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ultimate Car Racing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background-color: #111;
+            font-family: 'Arial', sans-serif;
+            touch-action: none;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #score {
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+        #lives {
+            color: #ff5555;
+            font-weight: bold;
+        }
+
+        #game-over {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(20,0,30,0.95) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 200;
+            display: none;
+            border: 3px solid #ff3366;
+            box-shadow: 0 0 40px rgba(255,51,102,0.5);
+            min-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        #game-over h1 {
+            color: #ff3366;
+            margin-bottom: 20px;
+            font-size: 36px;
+            text-shadow: 0 0 10px rgba(255,51,102,0.5);
+        }
+
+        #final-score {
+            font-size: 28px;
+            margin: 20px 0;
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        #coins-earned {
+            font-size: 24px;
+            margin: 20px 0;
+            color: gold;
+            font-weight: bold;
+        }
+
+        #username-input {
+            display: block;
+            margin: 20px auto;
+            padding: 15px;
+            font-size: 18px;
+            width: 80%;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #username-input:focus {
+            border-color: #00ccff;
+            box-shadow: 0 0 10px rgba(0,204,255,0.5);
+        }
+
+        #restart-button, #submit-score {
+            background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+            color: black;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,255,0,0.3);
+        }
+
+        #restart-button:hover, #submit-score:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,255,0,0.4);
+        }
+
+        #leaderboard-button {
+            position: fixed;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: black;
+            border: none;
+            padding: 15px 25px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 100;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+        }
+
+        #leaderboard-button:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(255,215,0,0.4);
+        }
+
+        #shop-button {
+            position: fixed;
+            left: 20px;
+            top: 60%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #00aaff 0%, #0088cc 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            z-index: 100;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,170,255,0.3);
+        }
+
+        #shop-button:hover {
+            background: #00ccff;
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,170,255,0.4);
+        }
+
+        #leaderboard {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(30,20,0,0.95) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            z-index: 300;
+            display: none;
+            width: 80%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 3px solid gold;
+            box-shadow: 0 0 30px rgba(255,215,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        #leaderboard h2 {
+            color: gold;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+
+        #leaderboard-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        #leaderboard-list li {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        #leaderboard-list li:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        #leaderboard-list li:nth-child(1) { 
+            background: linear-gradient(135deg, rgba(255,215,0,0.4) 0%, rgba(255,165,0,0.4) 100%);
+            font-weight: bold;
+            font-size: 20px;
+        }
+        #leaderboard-list li:nth-child(2) { 
+            background: linear-gradient(135deg, rgba(192,192,192,0.4) 0%, rgba(150,150,150,0.4) 100%);
+            font-weight: bold;
+        }
+        #leaderboard-list li:nth-child(3) { 
+            background: linear-gradient(135deg, rgba(205,127,50,0.4) 0%, rgba(165,100,40,0.4) 100%);
+            font-weight: bold;
+        }
+
+        #close-leaderboard {
+            display: block;
+            margin: 20px auto 0;
+            background: linear-gradient(135deg, #ff5555 0%, #cc0000 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        #close-leaderboard:hover {
+            transform: scale(1.05);
+        }
+
+        #shop {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(0,20,40,0.95) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            z-index: 300;
+            display: none;
+            width: 90%;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 3px solid #00aaff;
+            box-shadow: 0 0 30px rgba(0,170,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        #shop h2 {
+            color: #00aaff;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-shadow: 0 0 10px rgba(0,170,255,0.5);
+        }
+
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .car-item {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            backdrop-filter: blur(5px);
+        }
+
+        .car-item:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .car-item.selected {
+            border-color: #00ff00;
+            background: linear-gradient(135deg, rgba(0,255,0,0.2) 0%, rgba(0,200,0,0.1) 100%);
+            box-shadow: 0 0 20px rgba(0,255,0,0.3);
+        }
+
+        .car-item.locked {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+        }
+
+        .car-item h3 {
+            margin: 10px 0;
+            color: #00ccff;
+            font-size: 22px;
+            text-shadow: 0 0 5px rgba(0,204,255,0.5);
+        }
+
+        .car-item .car-price {
+            font-size: 18px;
+            color: gold;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .car-item .car-type {
+            font-size: 14px;
+            color: #aaa;
+            margin: 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .car-preview {
+            width: 120px;
+            height: 60px;
+            margin: 15px auto;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .car-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        #close-shop {
+            display: block;
+            margin: 20px auto 0;
+            background: linear-gradient(135deg, #ff5555 0%, #cc0000 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        #close-shop:hover {
+            transform: scale(1.05);
+        }
+
+        .control-button {
+            position: fixed;
+            bottom: 40px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%);
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            color: white;
+            font-size: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .control-button:active {
+            background: linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.3) 100%);
+            transform: scale(0.95);
+        }
+
+        #left-button {
+            left: 40px;
+        }
+
+        #right-button {
+            right: 40px;
+        }
+
+        #speed-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: #00ffff;
+            font-size: 22px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            z-index: 100;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(0,255,255,0.3);
+        }
+
+        .coins-display {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: gold;
+            font-size: 22px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            z-index: 100;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,215,0,0.3);
+            font-weight: bold;
+        }
+
+        .buy-button, .select-button {
+            background: linear-gradient(135deg, gold 0%, #ffaa00 100%);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+            font-size: 16px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+        }
+
+        .buy-button:hover, .select-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,215,0,0.4);
+        }
+
+        .buy-button:disabled, .select-button:disabled {
+            background: linear-gradient(135deg, #666 0%, #444 100%);
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .car-features {
+            font-size: 12px;
+            color: #88ff88;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .car-feature {
+            background: rgba(0,255,0,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin: 2px;
+        }
+
+        .car-description {
+            font-size: 12px;
+            color: #aaa;
+            margin: 10px 0;
+            min-height: 36px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div>Loading Ultimate Racing Game...</div>
+        <div class="loading-text" id="loading-status">Initializing...</div>
+    </div>
+
+    <div id="container"></div>
+
+    <div id="ui-container">
+        <div id="score">🏆 SCORE: 0</div>
+        <div id="lives">❤️ LIVES: 3</div>
+    </div>
+
+    <div class="coins-display" id="coins-display">💰 COINS: 5000</div>
+    <div id="speed-display">⚡ SPEED: 0</div>
+
+    <button id="leaderboard-button">🏆 LEADERBOARD</button>
+    <button id="shop-button">🏪 CAR SHOP</button>
+
+    <div id="game-over">
+        <h1>GAME OVER!</h1>
+        <div id="final-score">🏁 FINAL SCORE: 0</div>
+        <div id="coins-earned">💰 COINS EARNED: 0</div>
+        <input type="text" id="username-input" placeholder="ENTER YOUR NAME" maxlength="15">
+        <div>
+            <button id="submit-score">📤 SUBMIT SCORE</button>
+            <button id="restart-button">🔄 PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <div id="leaderboard">
+        <h2>🏆 LEADERBOARD 🏆</h2>
+        <ul id="leaderboard-list"></ul>
+        <button id="close-leaderboard"> CLOSE</button>
+    </div>
+
+    <div id="shop">
+        <h2>🏪 CAR SHOP 🏪</h2>
+        <div class="car-grid" id="car-grid">
+            <!-- Cars will be loaded here -->
+        </div>
+        <button id="close-shop"> CLOSE</button>
+    </div>
+
+    <div id="left-button" class="control-button">←</div>
+    <div id="right-button" class="control-button">→</div>
+
+    <script>
+        // Enhanced Game Class with Beautiful Car Models
+        class Game {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.playerCar = null;
+                this.enemyCars = [];
+                this.road = null;
+                this.roadLines = [];
+                this.buildings = [];
+                this.lights = [];
+                
+                // Game state
+                this.score = 0;
+                this.coins = 5000; // Start with more coins
+                this.lives = 5; // More lives for longer gameplay
+                this.gameSpeed = 0.8;
+                this.speedMultiplier = 1.0;
+                this.maxSpeed = 3.5; // Higher max speed
+                this.isGameOver = false;
+                this.moveLeft = false;
+                this.moveRight = false;
+                
+                // Enemy cars
+                this.maxEnemyCars = 6;
+                this.enemySpawnRate = 1000;
+                this.lastEnemySpawn = 0;
+                
+                // Road dimensions
+                this.roadWidth = 24;
+                this.roadLength = 400;
+                
+                // Car types with higher prices
+                this.availableCars = [
+                    { 
+                        id: 'sports_red', 
+                        name: 'Red Sports', 
+                        color: 0xff0000,
+                        texture: 'metallic',
+                        price: 0,
+                        unlocked: true,
+                        type: 'Sports',
+                        description: 'Basic sports car with good speed',
+                        features: ['Speed: 8/10', 'Handling: 7/10']
+                    },
+                    { 
+                        id: 'luxury_blue', 
+                        name: 'Blue Luxury', 
+                        color: 0x0066ff,
+                        texture: 'glossy',
+                        price: 1500,
+                        unlocked: false,
+                        type: 'Luxury',
+                        description: 'Smooth ride with excellent handling',
+                        features: ['Speed: 6/10', 'Handling: 9/10']
+                    },
+                    { 
+                        id: 'neon_green', 
+                        name: 'Neon Racer', 
+                        color: 0x00ff00,
+                        texture: 'neon',
+                        price: 3000,
+                        unlocked: false,
+                        type: 'Racer',
+                        description: 'High-speed neon racer with glow',
+                        features: ['Speed: 9/10', 'Handling: 8/10']
+                    },
+                    { 
+                        id: 'golden_car', 
+                        name: 'Gold King', 
+                        color: 0xffd700,
+                        texture: 'gold',
+                        price: 5000,
+                        unlocked: false,
+                        type: 'Premium',
+                        description: 'Exclusive golden car with power',
+                        features: ['Speed: 8/10', 'Handling: 9/10']
+                    },
+                    { 
+                        id: 'black_phantom', 
+                        name: 'Black Phantom', 
+                        color: 0x111111,
+                        texture: 'matte',
+                        price: 8000,
+                        unlocked: false,
+                        type: 'Stealth',
+                        description: 'Stealth mode with ultimate speed',
+                        features: ['Speed: 10/10', 'Handling: 8/10']
+                    },
+                    { 
+                        id: 'police_car', 
+                        name: 'Police Interceptor', 
+                        color: 0x0000ff,
+                        texture: 'police',
+                        price: 6767676767,
+                        unlocked: false,
+                        type: 'Interceptor',
+                        description: 'Official police car with sirens',
+                        features: ['Speed: 9/10', 'Handling: 9/10']
+                    },
+                    { 
+                        id: 'rainbow_car', 
+                        name: 'Rainbow Dream', 
+                        color: 0xff00ff,
+                        texture: 'rainbow',
+                        price: 100000000000,
+                        unlocked: false,
+                        type: 'Ultimate',
+                        description: 'Rainbow colored ultimate car',
+                        features: ['Speed: 10/10', 'Handling: 10/10']
+                    }
+                ];
+                this.selectedCar = 'sports_red';
+                
+                // UI Elements
+                this.loadingScreen = document.getElementById('loading-screen');
+                this.loadingStatus = document.getElementById('loading-status');
+                this.scoreElement = document.getElementById('score');
+                this.livesElement = document.getElementById('lives');
+                this.coinsDisplay = document.getElementById('coins-display');
+                this.speedElement = document.getElementById('speed-display');
+                this.gameOverElement = document.getElementById('game-over');
+                this.finalScoreElement = document.getElementById('final-score');
+                this.coinsEarnedElement = document.getElementById('coins-earned');
+                this.usernameInput = document.getElementById('username-input');
+                this.restartButton = document.getElementById('restart-button');
+                this.submitButton = document.getElementById('submit-score');
+                this.leaderboardButton = document.getElementById('leaderboard-button');
+                this.shopButton = document.getElementById('shop-button');
+                this.leaderboardElement = document.getElementById('leaderboard');
+                this.shopElement = document.getElementById('shop');
+                this.closeLeaderboardButton = document.getElementById('close-leaderboard');
+                this.closeShopButton = document.getElementById('close-shop');
+                this.carGrid = document.getElementById('car-grid');
+                this.leaderboardList = document.getElementById('leaderboard-list');
+                this.leftButton = document.getElementById('left-button');
+                this.rightButton = document.getElementById('right-button');
+                
+                // Leaderboard
+                this.leaderboard = [];
+                
+                // Start game
+                this.init();
+            }
+            
+            async init() {
+                try {
+                    // Load Three.js
+                    await this.loadThreeJS();
+                    
+                    // Setup Three.js scene
+                    this.setupScene();
+                    
+                    // Create environment
+                    this.createEnvironment();
+                    
+                    // Create player car
+                    this.createPlayerCar();
+                    
+                    // Setup controls
+                    this.setupControls();
+                    
+                    // Load game data
+                    this.loadGameData();
+                    
+                    // Start game loop
+                    this.startGame();
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.updateLoadingStatus("Error loading game!");
+                }
+            }
+            
+            loadThreeJS() {
+                return new Promise((resolve, reject) => {
+                    if (typeof THREE !== 'undefined') {
+                        resolve();
+                        return;
+                    }
+                    
+                    this.updateLoadingStatus("Loading Three.js...");
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+            
+            updateLoadingStatus(text) {
+                this.loadingStatus.textContent = text;
+            }
+            
+            setupScene() {
+                this.updateLoadingStatus("Creating scene...");
+                
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.Fog(0x87ceeb, 100, 500);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(
+                    75,
+                    window.innerWidth / window.innerHeight,
+                    0.1,
+                    1000
+                );
+                this.camera.position.set(0, 10, -25);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    alpha: true
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.setPixelRatio(window.devicePixelRatio);
+                document.getElementById('container').appendChild(this.renderer.domElement);
+                
+                // Lighting
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+                directionalLight.position.set(100, 200, 100);
+                directionalLight.castShadow = true;
+                directionalLight.shadow.camera.left = -100;
+                directionalLight.shadow.camera.right = 100;
+                directionalLight.shadow.camera.top = 100;
+                directionalLight.shadow.camera.bottom = -100;
+                this.scene.add(directionalLight);
+                
+                // Add point lights for car effects
+                for (let i = 0; i < 4; i++) {
+                    const light = new THREE.PointLight(0xffff00, 0.5, 50);
+                    light.position.set(
+                        Math.random() * 100 - 50,
+                        5 + Math.random() * 10,
+                        Math.random() * 100 - 50
+                    );
+                    this.lights.push(light);
+                    this.scene.add(light);
+                }
+                
+                // Handle resize
+                window.addEventListener('resize', () => this.onWindowResize());
+            }
+            
+            createEnvironment() {
+                this.updateLoadingStatus("Creating environment...");
+                
+                // Sky
+                const skyGeometry = new THREE.SphereGeometry(500, 32, 32);
+                const skyMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x87ceeb,
+                    side: THREE.BackSide
+                });
+                const sky = new THREE.Mesh(skyGeometry, skyMaterial);
+                this.scene.add(sky);
+                
+                // Ground
+                const groundGeometry = new THREE.PlaneGeometry(500, this.roadLength * 2);
+                const groundMaterial = new THREE.MeshLambertMaterial({ 
+                    color: 0x228b22
+                });
+                const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                ground.rotation.x = -Math.PI / 2;
+                ground.position.y = -0.5;
+                ground.receiveShadow = true;
+                this.scene.add(ground);
+                
+                // Road
+                const roadGeometry = new THREE.PlaneGeometry(this.roadWidth, this.roadLength * 2);
+                const roadMaterial = new THREE.MeshLambertMaterial({ 
+                    color: 0x333333,
+                    roughness: 0.8
+                });
+                this.road = new THREE.Mesh(roadGeometry, roadMaterial);
+                this.road.rotation.x = -Math.PI / 2;
+                this.road.position.y = 0;
+                this.road.receiveShadow = true;
+                this.scene.add(this.road);
+                
+                // Road lines
+                const lineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                for (let i = 0; i < 40; i++) {
+                    const lineGeometry = new THREE.PlaneGeometry(0.5, 8);
+                    const line = new THREE.Mesh(lineGeometry, lineMaterial);
+                    line.rotation.x = -Math.PI / 2;
+                    line.position.y = 0.01;
+                    line.position.z = i * 20 - 300;
+                    this.roadLines.push(line);
+                    this.scene.add(line);
+                }
+                
+                // Buildings with windows
+                const buildingColors = [
+                    0x8b4513, 0x2f4f4f, 0x696969, 0xa0522d, 
+                    0x556b2f, 0x483d8b, 0x8b0000, 0x4b0082
+                ];
+                
+                for (let i = 0; i < 50; i++) {
+                    const width = 15 + Math.random() * 20;
+                    const height = 20 + Math.random() * 40;
+                    const depth = 15 + Math.random() * 20;
+                    
+                    // Main building
+                    const buildingGeometry = new THREE.BoxGeometry(width, height, depth);
+                    const buildingMaterial = new THREE.MeshLambertMaterial({
+                        color: buildingColors[Math.floor(Math.random() * buildingColors.length)]
+                    });
+                    const building = new THREE.Mesh(buildingGeometry, buildingMaterial);
+                    
+                    const side = i % 2 === 0 ? -1 : 1;
+                    building.position.set(
+                        side * (this.roadWidth/2 + 30 + Math.random() * 40),
+                        height/2,
+                        i * 15 - 200
+                    );
+                    
+                    building.castShadow = true;
+                    this.buildings.push(building);
+                    this.scene.add(building);
+                    
+                    // Add windows
+                    for (let w = 0; w < 10; w++) {
+                        const windowGeometry = new THREE.PlaneGeometry(2, 3);
+                        const windowMaterial = new THREE.MeshBasicMaterial({
+                            color: Math.random() > 0.5 ? 0xffff99 : 0x88ccff,
+                            emissive: 0x222200,
+                            emissiveIntensity: 0.2
+                        });
+                        const window = new THREE.Mesh(windowGeometry, windowMaterial);
+                        
+                        window.position.set(
+                            (Math.random() - 0.5) * (width - 4),
+                            (Math.random() - 0.5) * (height - 6) + 3,
+                            depth/2 + 0.1
+                        );
+                        window.rotation.y = Math.PI;
+                        building.add(window);
+                    }
+                }
+            }
+            
+            createPlayerCar() {
+                this.updateLoadingStatus("Creating player car...");
+                
+                // Remove old car if exists
+                if (this.playerCar) {
+                    this.scene.remove(this.playerCar);
+                }
+                
+                // Get selected car data
+                const carData = this.availableCars.find(car => car.id === this.selectedCar);
+                if (!carData) return;
+                
+                // Create car
+                this.playerCar = this.createCarModel(carData, true);
+                this.playerCar.position.y = 0.5;
+                this.scene.add(this.playerCar);
+            }
+            
+            createCarModel(carData, isPlayer = false) {
+                const carGroup = new THREE.Group();
+                
+                // Create material based on texture type
+                let carMaterial;
+                switch(carData.texture) {
+                    case 'metallic':
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            metalness: 0.8,
+                            roughness: 0.2
+                        });
+                        break;
+                    case 'glossy':
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            metalness: 0.3,
+                            roughness: 0.1,
+                            envMapIntensity: 1.0
+                        });
+                        break;
+                    case 'matte':
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            metalness: 0.1,
+                            roughness: 0.8
+                        });
+                        break;
+                    case 'gold':
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            metalness: 1.0,
+                            roughness: 0.1
+                        });
+                        break;
+                    case 'police':
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            metalness: 0.5,
+                            roughness: 0.3
+                        });
+                        break;
+                    case 'neon':
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            emissive: carData.color,
+                            emissiveIntensity: 0.3,
+                            metalness: 0.7,
+                            roughness: 0.1
+                        });
+                        break;
+                    case 'rainbow':
+                        // Create multi-colored material
+                        const colors = [
+                            0xff0000, 0xff8800, 0xffff00, 
+                            0x00ff00, 0x0088ff, 0x8800ff
+                        ];
+                        const color = colors[Math.floor(Math.random() * colors.length)];
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: color,
+                            emissive: color,
+                            emissiveIntensity: 0.2,
+                            metalness: 0.6,
+                            roughness: 0.2
+                        });
+                        break;
+                    default:
+                        carMaterial = new THREE.MeshStandardMaterial({
+                            color: carData.color,
+                            metalness: 0.5,
+                            roughness: 0.5
+                        });
+                }
+                
+                // Car Body (main chassis)
+                const bodyGeometry = new THREE.BoxGeometry(3, 1.5, 6);
+                const body = new THREE.Mesh(bodyGeometry, carMaterial);
+                body.position.y = 0.75;
+                body.castShadow = true;
+                carGroup.add(body);
+                
+                // Car Roof
+                const roofGeometry = new THREE.BoxGeometry(2, 1, 3);
+                const roof = new THREE.Mesh(roofGeometry, carMaterial);
+                roof.position.y = 2.25;
+                roof.position.z = -0.5;
+                roof.castShadow = true;
+                carGroup.add(roof);
+                
+                // Car Hood
+                const hoodGeometry = new THREE.BoxGeometry(2.8, 1, 2);
+                const hood = new THREE.Mesh(hoodGeometry, carMaterial);
+                hood.position.y = 1.25;
+                hood.position.z = 2;
+                hood.castShadow = true;
+                carGroup.add(hood);
+                
+                // Windows
+                const windowMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x1a1a1a,
+                    metalness: 0.9,
+                    roughness: 0.1,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                const frontWindowGeometry = new THREE.BoxGeometry(2.2, 0.8, 0.1);
+                const frontWindow = new THREE.Mesh(frontWindowGeometry, windowMaterial);
+                frontWindow.position.y = 2.2;
+                frontWindow.position.z = 0.5;
+                carGroup.add(frontWindow);
+                
+                const sideWindowGeometry = new THREE.BoxGeometry(0.1, 1, 3);
+                const leftWindow = new THREE.Mesh(sideWindowGeometry, windowMaterial);
+                leftWindow.position.x = -1.6;
+                leftWindow.position.y = 2;
+                leftWindow.position.z = -0.5;
+                carGroup.add(leftWindow);
+                
+                const rightWindow = leftWindow.clone();
+                rightWindow.position.x = 1.6;
+                carGroup.add(rightWindow);
+                
+                // Headlights
+                const headlightMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffff99,
+                    emissive: 0xffff66,
+                    emissiveIntensity: 0.5
+                });
+                
+                const headlightGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+                const leftHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+                leftHeadlight.position.set(-0.8, 1, 3);
+                carGroup.add(leftHeadlight);
+                
+                const rightHeadlight = leftHeadlight.clone();
+                rightHeadlight.position.x = 0.8;
+                carGroup.add(rightHeadlight);
+                
+                // Taillights
+                const taillightMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xff0000,
+                    emissive: 0xff3333,
+                    emissiveIntensity: 0.5
+                });
+                
+                const leftTaillight = new THREE.Mesh(headlightGeometry, taillightMaterial);
+                leftTaillight.position.set(-0.8, 1, -2.8);
+                carGroup.add(leftTaillight);
+                
+                const rightTaillight = leftTaillight.clone();
+                rightTaillight.position.x = 0.8;
+                carGroup.add(rightTaillight);
+                
+                // Wheels
+                const wheelMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x111111,
+                    metalness: 0.8,
+                    roughness: 0.3
+                });
+                
+                const wheelGeometry = new THREE.CylinderGeometry(0.6, 0.6, 0.4, 16);
+                wheelGeometry.rotateZ(Math.PI / 2);
+                
+                const wheelPositions = [
+                    [-1.5, 0.6, 2.2],
+                    [1.5, 0.6, 2.2],
+                    [-1.5, 0.6, -2.2],
+                    [1.5, 0.6, -2.2]
+                ];
+                
+                const wheels = [];
+                wheelPositions.forEach(pos => {
+                    const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+                    wheel.position.set(pos[0], pos[1], pos[2]);
+                    wheel.castShadow = true;
+                    carGroup.add(wheel);
+                    wheels.push(wheel);
+                });
+                
+                // Special effects for premium cars
+                if (carData.texture === 'neon' || carData.texture === 'rainbow') {
+                    const glowGeometry = new THREE.BoxGeometry(3.2, 0.2, 6.2);
+                    const glowMaterial = new THREE.MeshBasicMaterial({
+                        color: carData.color,
+                        transparent: true,
+                        opacity: 0.3,
+                        side: THREE.DoubleSide
+                    });
+                    const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                    glow.position.y = 0.1;
+                    carGroup.add(glow);
+                }
+                
+                // Police lights
+                if (carData.id === 'police_car' && isPlayer) {
+                    const lightGeometry = new THREE.BoxGeometry(0.3, 0.5, 0.3);
+                    const redLightMaterial = new THREE.MeshBasicMaterial({
+                        color: 0xff0000,
+                        emissive: 0xff0000,
+                        emissiveIntensity: 1.0
+                    });
+                    const blueLightMaterial = new THREE.MeshBasicMaterial({
+                        color: 0x0000ff,
+                        emissive: 0x0000ff,
+                        emissiveIntensity: 1.0
+                    });
+                    
+                    const redLight = new THREE.Mesh(lightGeometry, redLightMaterial);
+                    redLight.position.set(0, 2.5, -2);
+                    carGroup.add(redLight);
+                    
+                    const blueLight = new THREE.Mesh(lightGeometry, blueLightMaterial);
+                    blueLight.position.set(0, 2.5, 2);
+                    carGroup.add(blueLight);
+                }
+                
+                carGroup.userData.wheels = wheels;
+                carGroup.castShadow = true;
+                
+                return carGroup;
+            }
+            
+            createEnemyCar() {
+                const enemyTypes = this.availableCars.slice(0, 3); // Use first 3 car types for enemies
+                const carData = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+                const enemyCar = this.createCarModel(carData, false);
+                
+                // Random lane position
+                const lanes = [-6, -3, 0, 3, 6];
+                const lane = lanes[Math.floor(Math.random() * lanes.length)];
+                
+                enemyCar.position.set(
+                    lane,
+                    0.5,
+                    this.roadLength/2 + Math.random() * 100
+                );
+                
+                enemyCar.userData = {
+                    speed: 1.0 + Math.random() * 0.8,
+                    laneChangeTimer: 0,
+                    initialLane: lane
+                };
+                
+                this.scene.add(enemyCar);
+                this.enemyCars.push(enemyCar);
+                
+                return enemyCar;
+            }
+            
+            setupControls() {
+                // Keyboard controls
+                document.addEventListener('keydown', (e) => {
+                    if (this.isGameOver) return;
+                    if (e.key === 'ArrowLeft' || e.key === 'a') this.moveLeft = true;
+                    if (e.key === 'ArrowRight' || e.key === 'd') this.moveRight = true;
+                });
+                
+                document.addEventListener('keyup', (e) => {
+                    if (e.key === 'ArrowLeft' || e.key === 'a') this.moveLeft = false;
+                    if (e.key === 'ArrowRight' || e.key === 'd') this.moveRight = false;
+                });
+                
+                // Button controls
+                this.leaderboardButton.addEventListener('click', () => this.showLeaderboard());
+                this.shopButton.addEventListener('click', () => this.showShop());
+                this.closeLeaderboardButton.addEventListener('click', () => this.hideLeaderboard());
+                this.closeShopButton.addEventListener('click', () => this.hideShop());
+                this.restartButton.addEventListener('click', () => this.restartGame());
+                this.submitButton.addEventListener('click', () => this.submitScore());
+                
+                // Touch controls
+                this.leftButton.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.moveLeft = true;
+                });
+                
+                this.leftButton.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.moveLeft = false;
+                });
+                
+                this.rightButton.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.moveRight = true;
+                });
+                
+                this.rightButton.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.moveRight = false;
+                });
+                
+                // Mouse controls for testing
+                this.leftButton.addEventListener('mousedown', () => this.moveLeft = true);
+                this.leftButton.addEventListener('mouseup', () => this.moveLeft = false);
+                this.rightButton.addEventListener('mousedown', () => this.moveRight = true);
+                this.rightButton.addEventListener('mouseup', () => this.moveRight = false);
+            }
+            
+            updateUI() {
+                this.scoreElement.textContent = `🏆 SCORE: ${this.score}`;
+                this.livesElement.textContent = `❤️ LIVES: ${this.lives}`;
+                this.coinsDisplay.textContent = `💰 COINS: ${this.coins}`;
+                this.speedElement.textContent = `⚡ SPEED: ${(this.gameSpeed * this.speedMultiplier).toFixed(1)}`;
+            }
+            
+            showLeaderboard() {
+                this.leaderboardList.innerHTML = '';
+                const savedLeaderboard = localStorage.getItem('carRacingLeaderboard');
+                
+                if (savedLeaderboard) {
+                    this.leaderboard = JSON.parse(savedLeaderboard);
+                    this.leaderboard.sort((a, b) => b.score - a.score);
+                    
+                    if (this.leaderboard.length === 0) {
+                        this.leaderboardList.innerHTML = '<li style="text-align: center;">No scores yet!</li>';
+                    } else {
+                        this.leaderboard.forEach((entry, index) => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `<span>${index + 1}. ${entry.name}</span><span>${entry.score}</span>`;
+                            this.leaderboardList.appendChild(li);
+                        });
+                    }
+                } else {
+                    this.leaderboardList.innerHTML = '<li style="text-align: center;">No scores yet!</li>';
+                }
+                
+                this.leaderboardElement.style.display = 'block';
+            }
+            
+            hideLeaderboard() {
+                this.leaderboardElement.style.display = 'none';
+            }
+            
+            showShop() {
+                this.updateShop();
+                this.shopElement.style.display = 'block';
+            }
+            
+            hideShop() {
+                this.shopElement.style.display = 'none';
+            }
+            
+            updateShop() {
+                this.carGrid.innerHTML = '';
+                
+                this.availableCars.forEach(car => {
+                    const carItem = document.createElement('div');
+                    carItem.className = `car-item ${car.id === this.selectedCar ? 'selected' : ''} ${!car.unlocked ? 'locked' : ''}`;
+                    
+                    // Create color preview with texture effect
+                    let gradientStyle = '';
+                    switch(car.texture) {
+                        case 'metallic':
+                            gradientStyle = `linear-gradient(135deg, #${car.color.toString(16).padStart(6, '0')}, #888888)`;
+                            break;
+                        case 'glossy':
+                            gradientStyle = `linear-gradient(45deg, #${car.color.toString(16).padStart(6, '0')}, #ffffff)`;
+                            break;
+                        case 'neon':
+                            gradientStyle = `linear-gradient(45deg, #${car.color.toString(16).padStart(6, '0')}, #00ffff)`;
+                            break;
+                        case 'gold':
+                            gradientStyle = `linear-gradient(135deg, #ffd700, #ffaa00, #ffd700)`;
+                            break;
+                        case 'police':
+                            gradientStyle = `linear-gradient(90deg, #0000ff 50%, #ffffff 50%)`;
+                            break;
+                        case 'rainbow':
+                            gradientStyle = `linear-gradient(90deg, red, orange, yellow, green, blue, indigo, violet)`;
+                            break;
+                        default:
+                            gradientStyle = `#${car.color.toString(16).padStart(6, '0')}`;
+                    }
+                    
+                    carItem.innerHTML = `
+                        <h3>${car.name}</h3>
+                        <div class="car-type">${car.type}</div>
+                        <div class="car-preview" style="background: ${gradientStyle};">
+                            ${car.id === this.selectedCar ? '✓ SELECTED' : car.unlocked ? '✓ UNLOCKED' : '🔒 LOCKED'}
+                        </div>
+                        <div class="car-description">${car.description}</div>
+                        <div class="car-features">
+                            ${car.features.map(f => `<span class="car-feature">${f}</span>`).join('')}
+                        </div>
+                        <div class="car-price">${car.price === 0 ? 'FREE' : `${car.price} COINS`}</div>
+                        ${car.unlocked ? 
+                            `<button class="select-button" ${car.id === this.selectedCar ? 'disabled' : ''}>
+                                ${car.id === this.selectedCar ? 'SELECTED' : 'SELECT CAR'}
+                            </button>` :
+                            `<button class="buy-button" ${this.coins >= car.price ? '' : 'disabled'}>
+                                ${this.coins >= car.price ? `BUY FOR ${car.price} COINS` : 'NEED MORE COINS'}
+                            </button>`
+                        }
+                    `;
+                    
+                    // Add event listeners
+                    const button = carItem.querySelector('button');
+                    if (button) {
+                        if (car.unlocked) {
+                            button.addEventListener('click', () => {
+                                if (car.id !== this.selectedCar) {
+                                    this.selectCar(car.id);
+                                }
+                            });
+                        } else {
+                            button.addEventListener('click', () => {
+                                if (this.coins >= car.price) {
+                                    this.buyCar(car.id);
+                                }
+                            });
+                        }
+                    }
+                    
+                    this.carGrid.appendChild(carItem);
+                });
+            }
+            
+            selectCar(carId) {
+                this.selectedCar = carId;
+                localStorage.setItem('selectedCar', carId);
+                this.createPlayerCar();
+                this.updateShop();
+            }
+            
+            buyCar(carId) {
+                const car = this.availableCars.find(c => c.id === carId);
+                if (car && this.coins >= car.price) {
+                    this.coins -= car.price;
+                    car.unlocked = true;
+                    
+                    // Save game data
+                    this.saveGameData();
+                    
+                    // Update UI and shop
+                    this.updateUI();
+                    this.updateShop();
+                    
+                    alert(`🎉 Congratulations! You bought the ${car.name}!`);
+                    
+                    // Auto-select the purchased car
+                    this.selectCar(carId);
+                }
+            }
+            
+            loadGameData() {
+                // Load coins
+                const savedCoins = localStorage.getItem('gameCoins');
+                if (savedCoins) this.coins = parseInt(savedCoins);
+                
+                // Load unlocked cars
+                const savedCars = localStorage.getItem('unlockedCars');
+                if (savedCars) {
+                    const unlocked = JSON.parse(savedCars);
+                    this.availableCars.forEach(car => {
+                        if (unlocked.includes(car.id)) {
+                            car.unlocked = true;
+                        }
+                    });
+                }
+                
+                // Load selected car
+                const savedCar = localStorage.getItem('selectedCar');
+                if (savedCar) this.selectedCar = savedCar;
+                
+                this.updateUI();
+            }
+            
+            saveGameData() {
+                localStorage.setItem('gameCoins', this.coins);
+                localStorage.setItem('selectedCar', this.selectedCar);
+                const unlockedCars = this.availableCars
+                    .filter(car => car.unlocked)
+                    .map(car => car.id);
+                localStorage.setItem('unlockedCars', JSON.stringify(unlockedCars));
+            }
+            
+            gameOver() {
+                this.isGameOver = true;
+                
+                // Earn coins based on score (more coins for better scores)
+                const coinsEarned = Math.floor(this.score / 5) + 100;
+                this.coins += coinsEarned;
+                this.saveGameData();
+                
+                // Update game over screen
+                this.finalScoreElement.textContent = `🏁 FINAL SCORE: ${this.score}`;
+                this.coinsEarnedElement.textContent = `💰 COINS EARNED: ${coinsEarned}`;
+                
+                // Show game over screen
+                this.gameOverElement.style.display = 'block';
+                this.updateUI();
+            }
+            
+            submitScore() {
+                const username = this.usernameInput.value.trim();
+                if (username.length < 3 || username.length > 15) {
+                    alert('Please enter a name between 3 and 15 characters!');
+                    return;
+                }
+                
+                // Add to leaderboard
+                const scoreEntry = {
+                    name: username,
+                    score: this.score,
+                    date: new Date().toISOString()
+                };
+                
+                // Load existing leaderboard
+                const savedLeaderboard = localStorage.getItem('carRacingLeaderboard');
+                let leaderboard = savedLeaderboard ? JSON.parse(savedLeaderboard) : [];
+                
+                // Add new score and sort
+                leaderboard.push(scoreEntry);
+                leaderboard.sort((a, b) => b.score - a.score);
+                leaderboard = leaderboard.slice(0, 10); // Keep top 10
+                
+                // Save leaderboard
+                localStorage.setItem('carRacingLeaderboard', JSON.stringify(leaderboard));
+                
+                alert('🎯 Score submitted to leaderboard!');
+                this.restartGame();
+            }
+            
+            restartGame() {
+                this.score = 0;
+                this.lives = 5;
+                this.gameSpeed = 0.8;
+                this.speedMultiplier = 1.0;
+                this.isGameOver = false;
+                
+                // Reset player position
+                this.playerCar.position.x = 0;
+                this.playerCar.rotation.z = 0;
+                
+                // Remove enemy cars
+                this.enemyCars.forEach(car => this.scene.remove(car));
+                this.enemyCars = [];
+                
+                // Hide UI elements
+                this.gameOverElement.style.display = 'none';
+                this.leaderboardElement.style.display = 'none';
+                this.shopElement.style.display = 'none';
+                this.usernameInput.value = '';
+                
+                this.updateUI();
+            }
+            
+            onWindowResize() {
+                if (!this.camera || !this.renderer) return;
+                
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+            
+            checkCollisions() {
+                const playerBox = new THREE.Box3().setFromObject(this.playerCar);
+                
+                for (let i = this.enemyCars.length - 1; i >= 0; i--) {
+                    const enemyBox = new THREE.Box3().setFromObject(this.enemyCars[i]);
+                    
+                    if (playerBox.intersectsBox(enemyBox)) {
+                        this.lives--;
+                        this.scene.remove(this.enemyCars[i]);
+                        this.enemyCars.splice(i, 1);
+                        
+                        // Add collision effect
+                        this.playerCar.rotation.z = Math.PI / 6;
+                        setTimeout(() => {
+                            this.playerCar.rotation.z = 0;
+                        }, 200);
+                        
+                        if (this.lives <= 0) {
+                            this.gameOver();
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            startGame() {
+                this.updateLoadingStatus("Game ready!");
+                
+                // Hide loading screen
+                setTimeout(() => {
+                    this.loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        this.loadingScreen.style.display = 'none';
+                        this.animate();
+                    }, 500);
+                }, 1000);
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                if (this.isGameOver) {
+                    this.renderer.render(this.scene, this.camera);
+                    return;
+                }
+                
+                const deltaTime = 0.016;
+                const moveSpeed = 0.4;
+                const maxX = this.roadWidth/2 - 2;
+                
+                // Move player
+                if (this.moveLeft && this.playerCar.position.x < maxX) {
+                    this.playerCar.position.x += moveSpeed;
+                    this.playerCar.rotation.z = -0.1;
+                } else if (this.moveRight && this.playerCar.position.x > -maxX) {
+                    this.playerCar.position.x -= moveSpeed;
+                    this.playerCar.rotation.z = 0.1;
+                } else {
+                    this.playerCar.rotation.z *= 0.9;
+                }
+                
+                // Move environment
+                const scrollSpeed = this.gameSpeed * this.speedMultiplier;
+                
+                this.roadLines.forEach(line => {
+                    line.position.z -= scrollSpeed * 2;
+                    if (line.position.z < -this.roadLength/2) {
+                        line.position.z += this.roadLength;
+                    }
+                });
+                
+                this.buildings.forEach(building => {
+                    building.position.z -= scrollSpeed;
+                    if (building.position.z < -this.roadLength/2) {
+                        building.position.z += this.roadLength;
+                    }
+                });
+                
+                // Animate lights
+                this.lights.forEach(light => {
+                    light.position.z -= scrollSpeed;
+                    if (light.position.z < -this.roadLength/2) {
+                        light.position.z += this.roadLength;
+                        light.position.x = Math.random() * 100 - 50;
+                    }
+                });
+                
+                // Spawn enemy cars
+                const currentTime = Date.now();
+                if (currentTime - this.lastEnemySpawn > this.enemySpawnRate && 
+                    this.enemyCars.length < this.maxEnemyCars) {
+                    this.createEnemyCar();
+                    this.lastEnemySpawn = currentTime;
+                }
+                
+                // Update enemy cars
+                for (let i = this.enemyCars.length - 1; i >= 0; i--) {
+                    const enemy = this.enemyCars[i];
+                    enemy.position.z -= (enemy.userData.speed + scrollSpeed);
+                    
+                    // Animate wheels
+                    if (enemy.userData.wheels) {
+                        const wheelSpeed = (enemy.userData.speed + scrollSpeed) * 0.8;
+                        enemy.userData.wheels.forEach(wheel => {
+                            wheel.rotation.x += wheelSpeed;
+                        });
+                    }
+                    
+                    // Remove if far behind
+                    if (enemy.position.z < -this.roadLength/2 - 100) {
+                        this.scene.remove(enemy);
+                        this.enemyCars.splice(i, 1);
+                        this.score += 50; // More points for avoiding
+                        this.coins += 10; // Coins for avoiding cars
+                    }
+                }
+                
+                // Animate player car wheels
+                if (this.playerCar.userData.wheels) {
+                    const playerWheelSpeed = scrollSpeed * 0.8;
+                    this.playerCar.userData.wheels.forEach(wheel => {
+                        wheel.rotation.x += playerWheelSpeed;
+                    });
+                }
+                
+                // Check collisions
+                this.checkCollisions();
+                
+                // Update score and coins (earn more coins)
+                this.score += Math.floor(scrollSpeed * 10);
+                if (Math.random() < 0.01) { // Random coin bonus
+                    this.coins += Math.floor(scrollSpeed);
+                }
+                
+                // Gradually increase speed
+                this.speedMultiplier = Math.min(this.maxSpeed, this.speedMultiplier + 0.0001);
+                
+                // Update camera
+                this.camera.position.x = this.playerCar.position.x * 0.6;
+                this.camera.lookAt(this.playerCar.position.x, 3, this.playerCar.position.z + 20);
+                
+                // Update UI
+                this.updateUI();
+                
+                // Render scene
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        // Start the game when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            window.game = new Game();
+        });
+    </script>
+</body>
+</html>
